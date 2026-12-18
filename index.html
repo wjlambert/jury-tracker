@@ -171,7 +171,7 @@ function render(){
   let called=0,decided=0;for(const w of W)for(const[,v]of w.g){if(v.o==='called'){called++;decided++}else if(v.o==='released')decided++}
   const m=median(lastCalled);
   if(W.length){
-    $('finding').textContent=m!=null?`In a typical week, groups up to about ${m} of 44 get called in.`:'Will your jury group be called in?';
+    $('finding').textContent=m==null?'Will your jury group be called in?':W.length<4?`So far, groups up to ${m} of 44 have been called in.`:`In a typical week, groups up to about ${m} of 44 get called in.`;
     $('subline').textContent=`Based on ${W.length} service week${W.length>1?'s':''} tracked since ${fmt(W[0].start)}. Of the groups the court has made a decision on, ${pct(called,decided)} were told to report; the rest were released without going to the courthouse.`;
   }
   const figs=[[W.length,'weeks tracked'],[m??'—','median last group called'],[pct(called,decided),'of decided groups called'],[lc(reg)??'—','last group called, regular weeks'],[lc(hol)??'—','last group called, holiday weeks']];
@@ -193,7 +193,7 @@ function render(){
     $('nowline').textContent=`Service week of ${fmt(pd(lastSnap.week))}. The court last updated its page ${lastSnap.mod}; this tracker last checked it ${t.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}.`;
     const lab={called:['c','Called'],released:['r','Released'],pending:['p','Pending'],other:['','Other']};
     $('ntable').tBodies[0].innerHTML=lastSnap.rows.map(r=>{const[k,l]=lab[classify(r.i)];return `<tr><td class="num">${esc(r.g.join(', '))}</td><td><span class="pill ${k}">${l}</span></td><td>${esc(r.i)}</td></tr>`}).join('');
-    $('foot').textContent=`Unofficial tracker built from the court's public group reporting page · ${meta.snapshots??''} readings stored · last checked ${t.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}`;
+    $('foot').textContent=`Unofficial tracker built from the court's public group reporting page · ${meta.snapshots??''} reading${meta.snapshots===1?'':'s'} stored · last checked ${t.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}`;
   }
 }
 
