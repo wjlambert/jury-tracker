@@ -1,14 +1,11 @@
 name: Update court data
 
-# The court posts updates around 11:05 a.m. and 5:05 p.m. Pacific on weekdays
-# (Friday 5:05 p.m. posts the next week). GitHub schedules run in UTC and don't
-# follow daylight saving time, so each check is listed for both PST and PDT.
-# Extra runs are harmless: a reading identical to the last one is not stored again.
+# Manual only. As of Dec 18, 2026 the Sacramento court's server does not answer
+# requests from GitHub's machines (the fetch times out), so scheduled readings are
+# made by a Claude scheduled task that reads the feed and commits to data/ instead.
+# Use "Run workflow" on the Actions tab to test whether GitHub can reach a court.
 on:
-  schedule:
-    - cron: "7 18,19 * * 1-5"   # 11:07 a.m. Pacific, Mon-Fri
-    - cron: "7 0,1 * * 2-6"     # 5:07 p.m. Pacific, Mon-Fri (next day in UTC)
-  workflow_dispatch:            # lets you run it by hand from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: write

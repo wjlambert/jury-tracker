@@ -8,7 +8,8 @@ The site is a single static page served by GitHub Pages. All the data is in this
 
 | Part | What it does |
 |---|---|
-| `.github/workflows/update.yml` | Runs on weekdays just after the court posts updates (about 11:07 a.m. and 5:07 p.m. Pacific), plus a manual "Run workflow" button. |
+| Claude scheduled task | Runs on weekdays just after the court posts updates (about 11:07 a.m. and 5:07 p.m. Pacific): reads the court feed, runs `scripts/update.py` and commits the result to `data/`. |
+| `.github/workflows/update.yml` | The same update on GitHub's own machines, manual only: the Sacramento court doesn't answer GitHub's machines (tested Dec 18, 2026). Use it to test other courts. |
 | `scripts/fetch_feed.py` | Downloads a court's public group reporting feed. Court feed addresses are listed in `COURTS`. |
 | `scripts/update.py` | Adds the reading to `data/snapshots.json` unless it's identical to the last stored reading for that court and week, then updates `data/meta.json`. |
 | `data/snapshots.json` | The full history: one reading per line, tagged with `court`, the time it was read (`t`, UTC), the service week, the court's own "last updated" date, and every group row (`g` group numbers, `s` court status code, `tm` court time code, `d` report date, `i` the court's instruction text). |
