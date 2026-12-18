@@ -1,0 +1,42 @@
+name: Update court data
+
+# The court posts updates around 11:05 a.m. and 5:05 p.m. Pacific on weekdays
+# (Friday 5:05 p.m. posts the next week). GitHub schedules run in UTC and don't
+# follow daylight saving time, so each check is listed for both PST and PDT.
+# Extra runs are harmless: a reading identical to the last one is not stored again.
+on:
+  schedule:
+    - cron: "7 18,19 * * 1-5"   # 11:07 a.m. Pacific, Mon-Fri
+    - cron: "7 0,1 * * 2-6"     # 5:07 p.m. Pacific, Mon-Fri (next day in UTC)
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the Sacramento court feed
+        run: python3 scripts/fetch_feed.py sacramento /tmp/sacramento.json
+
+      - name: Add the reading to the history
+        run: python3 scripts/update.py /tmp/sacramento.json data/snapshots.json data/snapshots.json data/meta.json "" sacramento
+
+      - name: Save to the repository
+        run: |
+          git config user.name "jury-tracker bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+          else
+            git commit -m "Court data reading $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

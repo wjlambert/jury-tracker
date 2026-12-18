@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sacramento jury group tracker</title>
+<meta name="claude:search" content="An unofficial tracker of which standby juror group numbers the Sacramento Superior Court calls in each week. Visitors type their group number to see how often that group position has been called, broken out by regular and holiday weeks, plus a week-by-week history and this week's live status. Deep green header with bar charts and tables, like a transit authority's service report.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1513);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#53625d,#9fb0aa);--line:light-dark(#dbe4df,#24332f);--band:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bar:light-dark(#00463c,#9ad7a4);--bar2:light-dark(#e6f5c8,#2c4a3a);--card:light-dark(#f4f8f5,#13201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:8px}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.lede{color:var(--mute);max-width:68ch;margin:0 0 20px}
+a{color:inherit}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;padding:36px 0 40px}
+.hero .tag{color:var(--lime);font-weight:600;font-size:14px;margin:0 0 14px}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
+.hero .sub{color:#cfe5dc;max-width:62ch;margin:14px 0 26px}
+.look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:stretch}
+@media(max-width:820px){.look{grid-template-columns:minmax(0,1fr)}}
+.box{background:#0b5a4d;border-radius:14px;padding:22px}
+.box label{display:block;font-weight:600;margin-bottom:8px;color:var(--lime)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box input{flex:1 1 140px;font:600 22px Inter,sans-serif;padding:10px 14px;border-radius:10px;border:2px solid transparent;background:#fff;color:#10201c;min-height:52px}
+.box input:focus{outline:none;border-color:var(--coral)}
+.box button{font:600 16px Inter,sans-serif;padding:0 20px;min-height:52px;border-radius:10px;border:0;background:var(--lime);color:#00463c;cursor:pointer}
+.box button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hint{font-size:13px;color:#b9d6cb;margin:10px 0 0}
+.ans{background:var(--lime);color:#10201c;border-radius:14px;padding:22px;display:flex;flex-direction:column;justify-content:center}
+.ans .big{font:700 clamp(40px,7vw,64px)/1 "Inter Tight",sans-serif;color:#00463c}
+.ans p{margin:8px 0 0}
+.ans .small{font-size:14px;color:#3d4d48}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin-top:28px;border-top:1px solid #2f7466}
+.figs div{padding:14px 16px 0 0}
+.figs b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif;color:#fff}
+.figs span{font-size:13px;color:#b9d6cb}
+</style>
+<header class="hero"><div class="w">
+  <p class="tag">Sacramento Superior Court · standby jurors · unofficial</p>
+  <h1 id="finding">Will your jury group be called in?</h1>
+  <p class="sub" id="subline">Every weekday this tracker reads the court's group reporting page right after each update and records which group numbers are called, on which day, and which are released. Loading history…</p>
+  <div class="look">
+    <form class="box" id="lookup">
+      <label for="grp">Your group number (from your summons)</label>
+      <div class="row"><input id="grp" inputmode="numeric" autocomplete="off" placeholder="e.g. 223" aria-describedby="grphint"><button type="submit">Check</button></div>
+      <p class="hint" id="grphint">The first digit changes from week to week (110s, 210s, 310s…). The last two digits are your place in the call order, so the page compares those across weeks.</p>
+    </form>
+    <div class="ans" id="answer" aria-live="polite">
+      <div class="big">—</div>
+      <p>Enter your group number to see how often that spot in line has been called.</p>
+    </div>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<style>
+.chart{display:grid;gap:4px;margin-top:18px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:14px}
+.bar .lbl{font-variant-numeric:tabular-nums;color:var(--mute)}
+.bar .trk{position:relative;height:22px;background:var(--card);border-radius:4px;overflow:hidden}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--bar)}
+.bar .h{position:absolute;left:0;bottom:0;height:6px;background:var(--coral)}
+.bar .n{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:13px}
+.bar.me .lbl{color:var(--coral);font-weight:700}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
+</style>
+<section id="by-position"><div class="w">
+  <h2>How often each spot in line gets called</h2>
+  <p class="lede">Share of tracked weeks in which each group position (the last two digits of your group number) was told to report. Positions still waiting for a decision are left out until the week settles.</p>
+  <div class="key"><span><i style="background:var(--bar)"></i>All weeks</span><span><i style="background:var(--coral);height:6px"></i>Weeks with a court holiday</span></div>
+  <div class="chart" id="chart"></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card)}
+.pill.c{background:var(--band);color:#fff}.pill.r{background:var(--bar2);color:light-dark(#00463c,#e6f5c8)}.pill.p{background:var(--coral);color:#10201c}.pill.hol{background:#ffe1db;color:#8a2a1c}
+</style>
+<section id="weeks"><div class="w">
+  <h2>Week by week</h2>
+  <p class="lede">One row per service week. "Last group called" is the highest spot in line that was told to report that week.</p>
+  <div class="scroll"><table class="stack" id="wtable"><thead><tr><th>Week of</th><th>Court holiday</th><th>Groups called</th><th>Last group called</th><th>Called on</th><th>Released</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section id="now"><div class="w">
+  <h2>This week on the court's page</h2>
+  <p class="lede" id="nowline">The most recent reading of the court's page.</p>
+  <table class="stack" id="ntable"><thead><tr><th>Groups</th><th>Status</th><th>Court's instruction</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<style>
+.notes{columns:2 320px;column-gap:40px;color:var(--mute);font-size:15px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+footer{padding:28px 0 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section id="method"><div class="w">
+  <h2>How this works</h2>
+  <div class="notes">
+    <p>Twice every weekday, at about 11:07 a.m. and 5:07 p.m. Pacific (just after the court posts its updates), the tracker reads the court's <a href="https://services.saccourt.ca.gov/PublicCourtApplications/Jury/GroupReportingStatus/">Juror Reporting Instructions</a> page and saves what it says for every group.</p>
+    <p>A group counts as <b>called</b> if the court ever told it to report that week, and as <b>released</b> if it was told its service is complete. Groups told to re-check later stay <b>pending</b> until the court decides.</p>
+    <p>Group numbers start with a different digit each week (110s, 210s, 310s, 510s), so groups are compared by their last two digits: 10 is first in line and 44 is last.</p>
+    <p>A week counts as a holiday week if the court is closed on any weekday of it, using the court's published holiday calendar.</p>
+    <p>Tracking began December 18, 2026, so the percentages get more reliable as weeks build up. Past results don't guarantee what the court will do. Always follow the instructions on the court's own page.</p>
+    <p>Everything is open: the raw readings (<a href="data/snapshots.json">snapshots.json</a>), the code and the full change history are on <a href="https://github.com/wjlambert/jury-tracker">GitHub</a>. This is a non-commercial public project and isn't affiliated with the Sacramento Superior Court.</p>
+  </div>
+</div></section>
+<footer><div class="w" id="foot">Unofficial tracker built from the court's public group reporting page.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[m,d,y]=s.split('/').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const classify=t=>{t=t.toLowerCase();if(/not needed|service is complete/.test(t))return'released';if(/re-?check|check back/.test(t))return'pending';if(/report/.test(t))return'called';return'other'};
+const slot=t=>/1:00 p\.m/i.test(t)?'1 p.m.':/8:00 a\.m/i.test(t)?'8 a.m.':'';
+const pos=g=>g>=100?g%100:g;
+const COURT='sacramento';
+let W=[],P={},lastSnap=null,meta={};
+
+function build(snaps,hols){
+  const hd=hols.map(h=>({d:h.date,n:h.name}));
+  const weeks=new Map();
+  snaps.sort((a,b)=>a.t<b.t?-1:1);
+  for(const s of snaps){
+    if(!s.week)continue;
+    let w=weeks.get(s.week);
+    if(!w){const st=pd(s.week);const days=[0,1,2,3,4].map(i=>iso(new Date(st.getFullYear(),st.getMonth(),st.getDate()+i)));
+      w={key:s.week,start:st,hol:hd.filter(h=>days.includes(h.d)),g:new Map()};weeks.set(s.week,w)}
+    for(const r of s.rows){const c=classify(r.i);
+      for(const g of r.g){const cur=w.g.get(g);
+        if(cur&&cur.o==='called')continue;
+        w.g.set(g,c==='called'?{o:'called',day:r.d?pd(r.d).getDay():null,slot:slot(r.i)}:{o:c})}}
+  }
+  W=[...weeks.values()].sort((a,b)=>a.start-b.start);
+  P={};
+  for(const w of W)for(const[g,v]of w.g){if(v.o!=='called'&&v.o!=='released')continue;
+    const p=pos(g),e=P[p]??={n:0,c:0,hn:0,hc:0,days:{}};
+    e.n++;if(v.o==='called'){e.c++;e.days[v.day]=(e.days[v.day]||0)+1}
+    if(w.hol.length){e.hn++;if(v.o==='called')e.hc++}}
+  lastSnap=snaps[snaps.length-1];
+}
+
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};
+
+function render(){
+  const lastCalled=W.map(w=>{const c=[...w.g].filter(([,v])=>v.o==='called').map(([g])=>pos(g));return c.length?Math.max(...c):null}).filter(x=>x!=null);
+  const reg=W.filter(w=>!w.hol.length),hol=W.filter(w=>w.hol.length);
+  const lc=ws=>median(ws.map(w=>{const c=[...w.g].filter(([,v])=>v.o==='called').map(([g])=>pos(g));return c.length?Math.max(...c):null}).filter(x=>x!=null));
+  let called=0,decided=0;for(const w of W)for(const[,v]of w.g){if(v.o==='called'){called++;decided++}else if(v.o==='released')decided++}
+  const m=median(lastCalled);
+  if(W.length){
+    $('finding').textContent=m!=null?`In a typical week, groups up to about ${m} of 44 get called in.`:'Will your jury group be called in?';
+    $('subline').textContent=`Based on ${W.length} service week${W.length>1?'s':''} tracked since ${fmt(W[0].start)}. Of the groups the court has made a decision on, ${pct(called,decided)} were told to report; the rest were released without going to the courthouse.`;
+  }
+  const figs=[[W.length,'weeks tracked'],[m??'—','median last group called'],[pct(called,decided),'of decided groups called'],[lc(reg)??'—','last group called, regular weeks'],[lc(hol)??'—','last group called, holiday weeks']];
+  $('figs').innerHTML=figs.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+  const ps=Object.keys(P).map(Number);const lo=Math.min(10,...ps),hi=Math.max(44,...ps);
+  const me=+($('grp').value||NaN);const mp=isNaN(me)?null:pos(me);
+  let rows='';for(let p=lo;p<=hi;p++){const e=P[p];
+    rows+=`<div class="bar${p===mp?' me':''}"><span class="lbl">${String(p).padStart(2,'0')}</span><span class="trk"><span class="f" style="width:${e&&e.n?100*e.c/e.n:0}%"></span>${e&&e.hn?`<span class="h" style="width:${100*e.hc/e.hn}%"></span>`:''}</span><span class="n">${e?`${e.c}/${e.n}`:'—'}</span></div>`}
+  $('chart').innerHTML=rows;
+
+  $('wtable').tBodies[0].innerHTML=[...W].reverse().map(w=>{
+    const v=[...w.g];const c=v.filter(([,x])=>x.o==='called'),r=v.filter(([,x])=>x.o==='released'),pe=v.filter(([,x])=>x.o==='pending');
+    const by={};for(const[,x]of c){const k=`${DAYS[x.day]??'?'}${x.slot==='1 p.m.'?' pm':''}`;by[k]=(by[k]||0)+1}
+    return `<tr><td>${esc(fmt(w.start))}</td><td>${w.hol.length?w.hol.map(h=>`<span class="pill hol">${esc(h.n)}</span>`).join(' '):'No'}</td><td class="num">${c.length}${pe.length?` <span class="pill p">${pe.length} pending</span>`:''}</td><td class="num">${c.length?Math.max(...c.map(([g])=>pos(g))):'—'}</td><td>${esc(Object.entries(by).map(([k,n])=>`${k} ${n}`).join(', ')||'—')}</td><td class="num">${r.length}</td></tr>`}).join('');
+
+  if(lastSnap){
+    const t=new Date(meta.lastChecked||lastSnap.t);
+    $('nowline').textContent=`Service week of ${fmt(pd(lastSnap.week))}. The court last updated its page ${lastSnap.mod}; this tracker last checked it ${t.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}.`;
+    const lab={called:['c','Called'],released:['r','Released'],pending:['p','Pending'],other:['','Other']};
+    $('ntable').tBodies[0].innerHTML=lastSnap.rows.map(r=>{const[k,l]=lab[classify(r.i)];return `<tr><td class="num">${esc(r.g.join(', '))}</td><td><span class="pill ${k}">${l}</span></td><td>${esc(r.i)}</td></tr>`}).join('');
+    $('foot').textContent=`Unofficial tracker built from the court's public group reporting page · ${meta.snapshots??''} readings stored · last checked ${t.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}`;
+  }
+}
+
+function answer(){
+  const v=$('grp').value.trim(),n=parseInt(v,10),box=$('answer');
+  if(!v||isNaN(n)||n<0||n>999){box.innerHTML='<div class="big">—</div><p>Enter the group number printed on your summons, like 223.</p>';render();return}
+  const p=pos(n),e=P[p];
+  let now='';
+  if(lastSnap){const r=lastSnap.rows.find(r=>r.g.includes(n));if(r)now=`<p class="small"><b>This week:</b> ${esc(r.i)}</p>`}
+  if(!e||!e.n){box.innerHTML=`<div class="big">No data yet</div><p>Spot ${String(p).padStart(2,'0')} in line hasn't been decided in a tracked week yet. Check back as more weeks are recorded.</p>${now}`;render();return}
+  const best=Object.entries(e.days).sort((a,b)=>b[1]-a[1])[0];
+  const regN=e.n-e.hn,regC=e.c-e.hc;
+  box.innerHTML=`<div class="big">${pct(e.c,e.n)}</div><p>Groups in spot <b>${String(p).padStart(2,'0')}</b> were called in <b>${e.c} of ${e.n}</b> tracked week${e.n>1?'s':''}.</p><p class="small">Regular weeks: ${regN?`${regC} of ${regN} (${pct(regC,regN)})`:'none yet'} · Holiday weeks: ${e.hn?`${e.hc} of ${e.hn} (${pct(e.hc,e.hn)})`:'none yet'}${best?` · Most often called on ${DAYS[best[0]]??'?'}`:''}</p>${e.n<8?'<p class="small">Small sample: treat this as a rough guide until more weeks are tracked.</p>':''}${now}`;
+  render();
+}
+
+$('lookup').addEventListener('submit',e=>{e.preventDefault();answer()});
+
+Promise.all([
+  fetch('data/snapshots.json').then(r=>r.json()),
+  fetch('data/holidays.json').then(r=>r.json()).catch(()=>[]),
+  fetch('data/meta.json').then(r=>r.json()).catch(()=>({}))
+]).then(([s,h,mt])=>{meta=mt;build(s.filter(x=>(x.court||'sacramento')===COURT),h);render();if($('grp').value)answer()})
+ .catch(()=>{$('subline').textContent='The tracking history could not be loaded. Please refresh the page.'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
